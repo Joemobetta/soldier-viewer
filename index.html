@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joseph Goree - Soldier Character Viewer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%276%27 fill=%27%2356603a%27/%3E%3C/svg%3E">
+<style>
+  :root { --ink:#1f252c; --muted:#5b6672; --paper:#eef0f2; --card:#ffffff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { max-width: 1180px; margin: 0 auto; padding: 26px 20px 10px; }
+  h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: 0.01em; }
+  header p { margin: 0; color: var(--muted); }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .stats span { background: #e2e6ea; border-radius: 999px; padding: 3px 11px; font-size: 13px; color: #3a4450; }
+  main { max-width: 1180px; margin: 0 auto; padding: 12px 20px 40px; }
+  #stage { position: relative; height: 68vh; min-height: 420px; background: #d6dae0; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(20, 28, 38, 0.12); }
+  #app { position: absolute; inset: 0; }
+  canvas { display: block; }
+  #hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    font-size: 13px; color: #4b5560; background: rgba(255,255,255,0.66); padding: 5px 14px; border-radius: 999px;
+    pointer-events: none; letter-spacing: 0.02em; backdrop-filter: blur(6px); white-space: nowrap; }
+  #status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 15px; color: #4b5560; text-align: center; }
+  h2 { margin: 30px 0 12px; font-size: 19px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  figure { margin: 0; background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 18px rgba(20, 28, 38, 0.08); }
+  figure a { display: block; }
+  figure img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: #8792a0; }
+  figcaption { padding: 9px 13px 11px; font-size: 14px; color: #36404b; }
+  figcaption b { font-weight: 600; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 20px 36px; color: var(--muted); font-size: 13px; }
+  a { color: #2a5d8f; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <h1>Joseph Goree &mdash; Soldier Character</h1>
+  <p>Animatable 3D soldier built on a rigged base body. Drag the model to spin it, scroll to zoom.</p>
+  <div class="stats">
+    <span>100,038 triangles</span>
+    <span>65 bones</span>
+    <span>Clips: Idle, Walk, Run, Wave</span>
+    <span>1.85 m tall, A-pose rest</span>
+  </div>
+</header>
+<main>
+  <div id="stage">
+    <div id="app"></div>
+    <div id="status">Loading soldier.glb&hellip;</div>
+    <div id="hint">drag to spin &middot; scroll to zoom</div>
+  </div>
+
+  <h2>Renders (Cycles, 1024 px)</h2>
+  <div class="gallery">
+    <figure><a href="renders/front.png" target="_blank" rel="noopener"><img src="renders/front.png" alt="Front view of the soldier character" loading="lazy"></a><figcaption><b>Front</b> &mdash; bust view: helmet, camo cover band, collar, webbing and U.S. ARMY tape</figcaption></figure>
+    <figure><a href="renders/threequarter.png" target="_blank" rel="noopener"><img src="renders/threequarter.png" alt="Three-quarter view of the soldier character" loading="lazy"></a><figcaption><b>Three-quarter</b> &mdash; helmet shape, chin strap and shoulder straps</figcaption></figure>
+    <figure><a href="renders/side.png" target="_blank" rel="noopener"><img src="renders/side.png" alt="Side view of the soldier character" loading="lazy"></a><figcaption><b>Side</b> &mdash; helmet profile, cat-eye slit and clip on the band, loose strap end</figcaption></figure>
+    <figure><a href="renders/fullbody.png" target="_blank" rel="noopener"><img src="renders/fullbody.png" alt="Full body front view" loading="lazy"></a><figcaption><b>Full body</b> &mdash; neutral A-pose, woodland BDU shirt and trousers, combat boots</figcaption></figure>
+    <figure><a href="renders/closeup.png" target="_blank" rel="noopener"><img src="renders/closeup.png" alt="Face close-up" loading="lazy"></a><figcaption><b>Close-up</b> &mdash; face: blue-grey eyes, straight dark brows, narrow jaw, fuller lips</figcaption></figure>
+    <figure><a href="renders/rigtest.png" target="_blank" rel="noopener"><img src="renders/rigtest.png" alt="Rig test pose" loading="lazy"></a><figcaption><b>Rig test</b> &mdash; head turned 30&deg; and right arm raised: helmet and uniform follow the bones</figcaption></figure>
+    <figure><a href="renders/animtest.png" target="_blank" rel="noopener"><img src="renders/animtest.png" alt="Idle clip frame" loading="lazy"></a><figcaption><b>Idle clip</b> &mdash; base Idle animation played on the rig</figcaption></figure>
+  </div>
+</main>
+<footer>
+  Files: <a href="soldier.glb">soldier.glb</a> &middot; base rig: Vinish.Dev man-average (CC BY 4.0) &middot; first-pass character study for approval.
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const app = document.getElementById('app');
+const statusEl = document.getElementById('status');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(app.clientWidth, app.clientHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xd6dae0);
+
+// Soft neutral studio environment (same approach as the bowl study viewer).
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+const envTex = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.environment = envTex;
+scene.environmentIntensity = 0.55;
+pmrem.dispose();
+
+const hemi = new THREE.HemisphereLight(0xf6f8fb, 0x9a968e, 0.75);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xfff4e6, 1.75);
+key.position.set(2.4, 4.2, 3.4);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xe6efff, 0.55);
+fill.position.set(-3.2, 2.2, 1.6);
+scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 0.5);
+rim.position.set(-0.8, 3.0, -3.5);
+scene.add(rim);
+
+// Simple matte floor disc.
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(4.5, 64),
+  new THREE.MeshStandardMaterial({ color: 0xc6cbd2, roughness: 0.95, metalness: 0.0 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = 0.0;
+scene.add(floor);
+
+const camera = new THREE.PerspectiveCamera(30, app.clientWidth / app.clientHeight, 0.05, 60);
+camera.position.set(1.35, 1.35, 3.9);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.0, 1.02, 0.0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.rotateSpeed = 0.8;
+controls.zoomSpeed = 0.8;
+controls.minDistance = 1.0;
+controls.maxDistance = 8.0;
+controls.maxPolarAngle = Math.PI * 0.53;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.1;
+controls.enablePan = false;
+controls.update();
+
+// Auto-rotate slowly until the user drags or scrolls.
+controls.addEventListener('start', () => { controls.autoRotate = false; });
+window.__viewer = { controls, camera, scene, renderer };
+
+let model = null;
+let mixer = null;
+const loader = new GLTFLoader();
+loader.load(
+  './soldier.glb',
+  (gltf) => {
+    model = gltf.scene;
+    model.traverse((obj) => {
+      if (!obj.isMesh) return;
+      obj.frustumCulled = false;          // skinned meshes move with the bones
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) { if (m) { m.envMapIntensity = 0.7; m.side = THREE.FrontSide; } }
+      }
+    });
+    const box = new THREE.Box3().setFromObject(model);
+    model.position.y -= box.min.y;        // feet on the floor
+    scene.add(model);
+
+    // Play the base Idle clip when it is present.
+    const clips = gltf.animations || [];
+    const idle = THREE.AnimationClip.findByName(clips, 'Idle') || clips[0];
+    if (idle) {
+      mixer = new THREE.AnimationMixer(model);
+      const action = mixer.clipAction(idle);
+      action.play();
+    }
+    statusEl.style.display = 'none';
+    window.__soldierLoaded = true;
+    window.__soldierClips = clips.map((c) => c.name);
+  },
+  undefined,
+  (err) => {
+    console.error('GLB load failed', err);
+    statusEl.textContent = 'Could not load soldier.glb';
+    window.__soldierError = String(err && err.message ? err.message : err);
+  }
+);
+
+function resize() {
+  const w = app.clientWidth, h = app.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', resize);
+
+const clock = new THREE.Clock();
+let frames = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  if (mixer) mixer.update(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  frames++;
+  window.__soldierFrames = frames;
+}
+animate();
+</script>
+</body>
+</html>
